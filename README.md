@@ -14,6 +14,16 @@ npm install
 npm run start
 ```
 
+The backend connects to matterjs-server and exposes its health endpoint on
+port `8080`:
+
+```bash
+curl http://localhost:8080/api/health
+```
+
+It listens on the local network interfaces. Do not forward this port from the
+router to the internet.
+
 Check the TypeScript code with:
 
 ```bash
@@ -21,6 +31,21 @@ npm run typecheck
 ```
 
 Node.js 22.13 or newer is required by the current matterjs-server release.
+
+Copy `.env.example` to `.env` and set the Matter server URL and local Wi-Fi
+credentials. To pair a Wi-Fi Matter device, keep matterjs-server running and
+run:
+
+```bash
+npm run pair
+```
+
+To switch a paired light, pass its Matter node ID:
+
+```bash
+npm run device -- on 12
+npm run device -- off 12
+```
 
 ## Docs
 

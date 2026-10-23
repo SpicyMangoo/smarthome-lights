@@ -7,11 +7,19 @@
     "node": ">=22.13.0"
   },
   "scripts": {
+    "device": "tsx src/main.ts device",
+    "pair": "tsx src/main.ts pair",
     "start": "tsx src/main.ts",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
+    "@types/ws": "^8.18.2",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2"
+  },
+  "dependencies": {
+    "@matter-server/ws-client": "^1.5.2",
+    "fastify": "^5.12.7",
+    "ws": "^8.22.0"
   }
 }

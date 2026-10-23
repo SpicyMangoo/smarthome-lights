@@ -1,17 +1,35 @@
 # Plan
 
-Feature 1: pair a lamp, store it, switch it on and off.
-Each step is one small commit that can be reviewed on its own.
+Each step should have one clear purpose and be reviewable on its own.
 
-- [ ] 1. TypeScript project skeleton: `npm run start` prints one log line
-- [ ] 2. Logging as one small module writing to stderr
-- [ ] 3. Install and start matterjs-server on the Pi (no own code)
-- [ ] 4. `matter-service.ts`: connect to the server and read server info
-- [ ] 5. SQLite: table `devices` (node id, name)
-- [ ] 6. Command `pair`: read pairing code, store node id
-- [ ] 7. Commands `on` / `off` for a stored node id
+## Matter backend foundation
 
-Later: HTTP API, web client, groups, Thread.
+- [x] 1. TypeScript project skeleton: `npm run start` prints one log line
+- [x] 2. Logging as one small module
+- [x] 3. Install and manually test `matterjs-server` on the Pi
+- [x] 4. Add the official Matter WebSocket client to this project
+- [x] 5. `matter-service.ts`: connect to the server and read server info
+- [x] 6. Pair one lamp and print the resulting Matter node
+- [ ] 7. Store paired device metadata in SQLite
+- [ ] 8. Send `on` / `off` to a Matter node via CLI
 
-The TypeScript source for steps 1 and 2 exists, but it is not verified on this
-machine yet because Node.js and npm are not installed.
+## Native Matter groups
+
+- [ ] Test native Matter group creation and commands with two lamps
+- [ ] Decide whether app groups use native Matter groups, backend fan-out, or both
+- [ ] Implement group management only after that decision
+
+## Operations
+
+- [x] Run `matterjs-server` manually with a persistent `data/` directory
+- [ ] Add a documented systemd service for automatic startup
+- [ ] Evaluate Docker deployment after the direct host setup is stable
+- [ ] Document backup and restore of Matter storage
+
+## Later
+
+- [x] Start Fastify with `GET /api/health`
+- [ ] REST endpoints for device snapshots and commands
+- [ ] WebSocket events for frontend clients
+- [ ] Web client
+- [ ] Thread support with a Thread Border Router
