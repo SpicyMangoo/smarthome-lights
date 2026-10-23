@@ -12,10 +12,15 @@ The Raspberry Pi 5 has built-in Bluetooth, so no extra radio is needed for
 pairing. Matter over Wi-Fi is the first transport. Thread would need a Border
 Router and is deferred.
 
-## Python for our code
+## TypeScript for our code
 
-Our code only holds logic and talks to the Matter server. Python 3.13 is
-installed on the Pi and is enough for that.
+The backend only holds application logic and talks to the Matter server.
+TypeScript is used because the current matterjs-server provides an official
+`@matter-server/ws-client` package. This avoids writing and maintaining our
+own client protocol in the backend.
+
+The backend will still be a single process. TypeScript does not imply adding
+extra services.
 
 ## src layout, no separate backend folder
 
