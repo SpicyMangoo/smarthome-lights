@@ -9,26 +9,6 @@ import { createApi } from "./api.js";
 import { logError, logInfo } from "./logging.js";
 import { MatterService } from "./matter-service.js";
 
-type DeviceAction = "on" | "off";
-
-function parseDeviceCommand(): {
-  action: DeviceAction;
-  nodeId: number;
-} {
-  const action = process.argv[3];
-  const nodeId = Number(process.argv[4]);
-
-  if (
-    (action !== "on" && action !== "off") ||
-    !Number.isSafeInteger(nodeId) ||
-    nodeId <= 0
-  ) {
-    throw new Error("Usage: npm run device -- <on|off> <nodeId>");
-  }
-
-  return { action, nodeId };
-}
-
 async function pairDevice(matterService: MatterService): Promise<void> {
   const { wifiSsid, wifiPassword } = getWifiConfiguration();
   const prompt = createInterface({
@@ -56,20 +36,6 @@ async function pairDevice(matterService: MatterService): Promise<void> {
   }
 }
 
-async function controlDevice(
-  matterService: MatterService,
-  action: DeviceAction,
-  nodeId: number,
-): Promise<void> {
-  if (action === "on") {
-    await matterService.turnOn(nodeId);
-  } else {
-    await matterService.turnOff(nodeId);
-  }
-
-  logInfo(`matter_command_completed action=${action} node_id=${nodeId}`);
-}
-
 async function main(): Promise<void> {
   loadEnvironment();
 
@@ -79,19 +45,8 @@ async function main(): Promise<void> {
   const matterService = new MatterService(matterServerUrl);
   const command = process.argv[2];
 
-  if (command && command !== "pair" && command !== "device") {
+  if (command && command !== "pair") {
     throw new Error(`Unknown command: ${command}`);
-  }
-
-  if (command === "device") {
-    const { action, nodeId } = parseDeviceCommand();
-    try {
-      await matterService.connect();
-      await controlDevice(matterService, action, nodeId);
-    } finally {
-      matterService.disconnect();
-    }
-    return;
   }
 
   await matterService.connect();
@@ -111,9 +66,12 @@ async function main(): Promise<void> {
       `schema=${serverInfo.schema_version} nodes=${matterService.nodeCount}`,
   );
 
-  const api = createApi();
+  const apiHost = getEnvValue("API_ADDRESS");
+  const apiPort = Number(getEnvValue("API_PORT"));
+
+  const api = createApi(matterService);
   try {
-    const address = await api.listen({ host: "0.0.0.0", port: 8080 });
+    const address = await api.listen({ host: apiHost, port: apiPort });
     logInfo(`api_listening address=${address}`);
   } catch (error) {
     matterService.disconnect();

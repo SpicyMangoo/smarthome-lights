@@ -5,9 +5,13 @@ import {
 } from "@matter-server/ws-client";
 import WebSocket from "ws";
 
-// The current Nanoleaf bulb exposes On/Off on light endpoint 1.
+import {
+  COMMAND_CATALOG,
+  type CommandId,
+} from "./commands.js";
+
+// The commissioned Nanoleaf bulb exposes its light on endpoint 1.
 const LIGHT_ENDPOINT_ID = 1;
-const ON_OFF_CLUSTER_ID = 0x0006;
 
 export class MatterService {
   private readonly client: MatterClient;
@@ -23,6 +27,10 @@ export class MatterService {
     await this.client.startListening();
   }
 
+  async listDevices(): Promise<MatterNode[]> {
+    return Object.values(this.client.nodes);
+  }
+  
   async pairNewDevice(
     pairingCode: string,
     wifiSsid: string,
@@ -32,21 +40,14 @@ export class MatterService {
     return this.client.commissionWithCode(pairingCode, false);
   }
 
-  async turnOn(nodeId: number): Promise<void> {
-    await this.client.deviceCommand(
-      nodeId,
-      LIGHT_ENDPOINT_ID,
-      ON_OFF_CLUSTER_ID,
-      "on",
-    );
-  }
+  async executeCommand(nodeId: number, commandId: CommandId): Promise<unknown> {
+    const command = COMMAND_CATALOG[commandId];
 
-  async turnOff(nodeId: number): Promise<void> {
-    await this.client.deviceCommand(
+    return this.client.deviceCommand(
       nodeId,
       LIGHT_ENDPOINT_ID,
-      ON_OFF_CLUSTER_ID,
-      "off",
+      command.clusterId,
+      command.matterCommandName,
     );
   }
 
