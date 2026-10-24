@@ -40,14 +40,17 @@ run:
 npm run pair
 ```
 
-To switch a paired light, pass its Matter node ID:
+To send a supported command, first check `GET /api/commands`. For example,
+to turn on the paired light:
 
 ```bash
-npm run device -- on 12
-npm run device -- off 12
+curl -X POST http://localhost:8080/api/devices/12/commands \
+  -H 'content-type: application/json' \
+  -d '{"command":"turn_on"}'
 ```
 
 ## Docs
 
+- [`docs/API.md`](docs/API.md): current REST API and planned command contract
 - [`docs/PLAN.md`](docs/PLAN.md): steps and status
 - [`docs/DECISIONS.md`](docs/DECISIONS.md): decisions and reasons

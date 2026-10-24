@@ -11,7 +11,7 @@ Each step should have one clear purpose and be reviewable on its own.
 - [x] 5. `matter-service.ts`: connect to the server and read server info
 - [x] 6. Pair one lamp and print the resulting Matter node
 - [ ] 7. Store paired device metadata in SQLite
-- [ ] 8. Send `on` / `off` to a Matter node via CLI
+- [x] 8. Dispatch `turn_on` / `turn_off` through a central command catalog
 
 ## Native Matter groups
 
@@ -29,7 +29,12 @@ Each step should have one clear purpose and be reviewable on its own.
 ## Later
 
 - [x] Start Fastify with `GET /api/health`
-- [ ] REST endpoints for device snapshots and commands
+- [x] Document current REST API and exact tested Matter command strings
+- [x] Replace raw Matter fields with a typed command catalog and dispatcher
+- [x] Add `GET /api/commands` from the central command catalog
+- [ ] Add device discovery and persist device metadata/capabilities
+- [ ] Add `GET /api/devices` snapshot
+- [ ] Add `GET /api/devices/:nodeId/commands` using discovered device capabilities
 - [ ] WebSocket events for frontend clients
 - [ ] Web client
 - [ ] Thread support with a Thread Border Router
