@@ -1,33 +1,43 @@
-# Decisions
+# Architecture decisions
 
-## 2026-10-22: Matter controller is matterjs-server
+## Separate Matter controller
 
-python-matter-server is no longer maintained; its successor is matterjs-server,
-which is a drop-in replacement over WebSocket. The project talks to it through
-one module (`matter.py`) and does not implement Matter itself.
+The TypeScript backend uses `@matter-server/ws-client` through
+`src/matter-service.ts`; a separate `matterjs-server` process owns the Matter
+controller, fabric and device communication. The backend owns application
+logic and the HTTP API, not the Matter fabric. Existing Matter storage must be
+preserved independently of the backend's SQLite database.
 
-## Pairing via Bluetooth, control via Wi-Fi
+## Matter over Wi-Fi first
 
-The Raspberry Pi 5 has built-in Bluetooth, so no extra radio is needed for
-pairing. Matter over Wi-Fi is the first transport. Thread would need a Border
-Router and is deferred.
+The first device is a Matter-over-Wi-Fi lamp commissioned using the Raspberry
+Pi's Bluetooth. Thread is deferred until suitable radio hardware and a Thread
+Border Router are available. Endpoint 1 was observed for one lamp and is
+currently hard-coded; it is not a general endpoint-discovery solution.
 
-## TypeScript for our code
+## TypeScript and repository layout
 
-The backend only holds application logic and talks to the Matter server.
-TypeScript is used because the current matterjs-server provides an official
-`@matter-server/ws-client` package. This avoids writing and maintaining our
-own client protocol in the backend.
+The backend uses TypeScript, Node.js and the official Matter WebSocket client.
+It currently lives under `src/`; no frontend has been added. Flutter was
+discussed as an option, but the frontend framework has not been decided.
 
-The backend will still be a single process. TypeScript does not imply adding
-extra services.
+## HTTP rather than the development pairing CLI
 
-## src layout, no separate backend folder
+The old interactive pairing command has been removed. The API accepts a
+pairing code, while `MatterService` reads Wi-Fi credentials from environment
+configuration. The API currently has no authentication and is intended only
+for a trusted home network.
 
-There is only one application for now. The web client will get its own
-top-level folder when it is started.
+## Application-owned metadata and logical groups
 
-## Command line before HTTP
+SQLite is intended to hold backend device IDs, display names and flexible
+many-to-many group memberships. A backend device corresponds to a Matter
+node and endpoint; it is not necessarily identical to an entire Matter node.
+Live state and reachability still need a separate design and are not currently
+persisted or exposed.
 
-The first features run as commands. This keeps each step visible and testable
-before the HTTP API and the web client are added.
+Logical groups are the intended application model. Native Matter groups
+remain a possible implementation optimization, not the source of truth:
+test group behavior with two devices before deciding how to dispatch group
+commands. The database schema exists, but device and group management are not
+implemented yet.
