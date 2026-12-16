@@ -1,22 +1,52 @@
 import Fastify from "fastify";
 
 import {
-  COMMAND_CATALOG,
+  commandBodySchema,
+  isCommandId,
   listCommands,
-  type CommandId,
 } from "./commands.js";
 import { MatterService } from "./matter-service.js";
 
-type DeviceCommandBody = {
-  command: CommandId;
-};
-
 export function createApi(matterService: MatterService) {
-  const app = Fastify({ logger: false });
+  const app = Fastify({
+    logger: false,
+    ajv: {
+      customOptions: {
+        removeAdditional: false,
+      },
+    },
+  });
 
   app.get("/api/health", async () => ({ status: "ok" }));
 
   app.get("/api/commands", async () => listCommands());
+
+  app.post<{
+    Body: { pairingCode: string };
+  }>(
+    "/api/device/pair",
+    {
+      schema: {
+        body: {
+          type: "object",
+          required: ["pairingCode"],
+          properties: {
+            pairingCode: { type: "string", minLength: 1, maxLength: 256 },
+          },
+          additionalProperties: false,
+        },
+      },
+    },
+    async (request, reply) => {
+      const pairingCode = request.body.pairingCode.trim();
+      if (!pairingCode) {
+        return reply.code(400).send({ error: "pairingCode must not be empty" });
+      }
+
+      const node = await matterService.pairNewDevice(pairingCode);
+      return reply.code(201).send({ nodeId: node.node_id });
+    },
+  );
 
   app.get("/api/devices", async () => {
       return (await matterService.listDevices()).map(node => node.node_id);
@@ -24,9 +54,9 @@ export function createApi(matterService: MatterService) {
 
   app.post<{
     Params: { nodeId: string };
-    Body: DeviceCommandBody;
+    Body: Record<string, unknown>;
   }>(
-    "/api/devices/:nodeId/commands",
+    "/api/device/:nodeId/command",
     {
       schema: {
         params: {
@@ -37,14 +67,7 @@ export function createApi(matterService: MatterService) {
           },
           additionalProperties: false,
         },
-        body: {
-          type: "object",
-          required: ["command"],
-          properties: {
-            command: { type: "string", enum: Object.keys(COMMAND_CATALOG) },
-          },
-          additionalProperties: false,
-        },
+        body: commandBodySchema(),
       },
     },
     async (request, reply) => {
@@ -53,7 +76,12 @@ export function createApi(matterService: MatterService) {
         return reply.code(400).send({ error: "nodeId must be a safe integer" });
       }
 
-      await matterService.executeCommand(nodeId, request.body.command);
+      const { command, ...input } = request.body;
+      if (!isCommandId(command)) {
+        return reply.code(400).send({ error: "Unknown command" });
+      }
+
+      await matterService.executeCommand(nodeId, command, input);
 
       return reply.code(204).send();
     },

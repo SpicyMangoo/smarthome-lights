@@ -7,7 +7,6 @@
     "node": ">=22.13.0"
   },
   "scripts": {
-    "pair": "tsx src/main.ts pair",
     "start": "tsx src/main.ts",
     "typecheck": "tsc --noEmit"
   },

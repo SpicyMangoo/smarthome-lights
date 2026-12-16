@@ -9,6 +9,7 @@ import {
   COMMAND_CATALOG,
   type CommandId,
 } from "./commands.js";
+import { getWifiConfiguration } from "./config.js";
 
 // The commissioned Nanoleaf bulb exposes its light on endpoint 1.
 const LIGHT_ENDPOINT_ID = 1;
@@ -33,14 +34,17 @@ export class MatterService {
   
   async pairNewDevice(
     pairingCode: string,
-    wifiSsid: string,
-    wifiPassword: string,
   ): Promise<MatterNode> {
+    const { wifiSsid, wifiPassword } = getWifiConfiguration();
     await this.client.setWifiCredentials(wifiSsid, wifiPassword);
     return this.client.commissionWithCode(pairingCode, false);
   }
 
-  async executeCommand(nodeId: number, commandId: CommandId): Promise<unknown> {
+  async executeCommand(
+    nodeId: number,
+    commandId: CommandId,
+    input: Record<string, unknown>,
+  ): Promise<unknown> {
     const command = COMMAND_CATALOG[commandId];
 
     return this.client.deviceCommand(
@@ -48,6 +52,7 @@ export class MatterService {
       LIGHT_ENDPOINT_ID,
       command.clusterId,
       command.matterCommandName,
+      command.toMatterPayload(input),
     );
   }
 
