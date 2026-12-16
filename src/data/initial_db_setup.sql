@@ -1,0 +1,33 @@
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE IF NOT EXISTS devices (
+id INTEGER PRIMARY KEY,
+matter_node_id TEXT NOT NULL,
+endpoint_id INTEGER NOT NULL
+CHECK (endpoint_id BETWEEN 0 AND 65535),
+display_name TEXT NOT NULL
+CHECK (length(trim(display_name)) > 0),
+created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+UNIQUE (matter_node_id, endpoint_id)
+);
+
+CREATE TABLE IF NOT EXISTS "groups" (
+id INTEGER PRIMARY KEY,
+name TEXT NOT NULL
+CHECK (length(trim(name)) > 0),
+created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS groups_name_nocase
+ON "groups" (name COLLATE NOCASE);
+
+CREATE TABLE IF NOT EXISTS group_devices (
+group_id INTEGER NOT NULL
+REFERENCES "groups"(id) ON DELETE CASCADE,
+device_id INTEGER NOT NULL
+REFERENCES devices(id) ON DELETE CASCADE,
+added_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+PRIMARY KEY (group_id, device_id)
+);
