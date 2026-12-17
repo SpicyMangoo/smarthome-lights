@@ -6,18 +6,12 @@ changes. For architecture and longer rationale, see [plan](PLAN.md) and
 
 ## Next up
 
-- [ ] Commit the current uncommitted work (see `git status`): `.gitignore`,
-  docs, `package.json`, `src/api.ts`, `src/commands.ts`, `src/main.ts`,
-  `src/matter-service.ts`, plus untracked `src/db/` and `tests/`.
-- [ ] Fix `.gitignore` so `src/data/initial_db_setup.sql` is tracked despite
-  the blanket `data/` ignore rule (see
-  [README caveat](../README.md#sqlite-and-source-control-caveat)).
 - [ ] Verify brightness/color conversions against the real Nanoleaf lamp.
+- [ ] Device/group SQLite repositories (CRUD).
+- [ ] Persist paired devices: link Matter node id + endpoint + display name.
 
 ## Backlog
 
-- [ ] Device/group SQLite repositories (CRUD).
-- [ ] Persist paired devices: link Matter node id + endpoint + display name.
 - [ ] Endpoint discovery, replacing the hard-coded endpoint `1`.
 - [ ] API responses combining persisted metadata with live Matter state,
   reachability and capabilities; define missing/offline behavior.
@@ -36,7 +30,10 @@ changes. For architecture and longer rationale, see [plan](PLAN.md) and
 - [x] Pairing via `POST /api/device/pair`.
 - [x] `GET /api/devices` returns current Matter node IDs.
 - [x] Command catalog (on/off/level/color) with validation and unit tests.
-- [x] SQLite schema v1 (`devices`, `groups`, `group_devices`).
+- [x] SQLite schema v1 (`devices`, `groups`, `group_devices`), now tracked
+  in version control.
+- [x] Pushed to GitHub (`SpicyMangoo/smarthome-lights`); Conventional
+  Commits with scope adopted for the commit history.
 
 ## Workflow
 
